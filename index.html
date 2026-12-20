@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@razoorr — Setup &amp; Media Kit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: rgba(245, 245, 247, 0.72);
+      --text: #0a0a0a;
+      --muted: #5c5c60;
+      --border: rgba(0, 0, 0, 0.1);
+      --accent: #0a0a0a;
+      --glass-shadow: 0 8px 32px -12px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    body.dark {
+      --bg: #070708;
+      --bg-soft: rgba(24, 24, 27, 0.58);
+      --text: #f5f5f5;
+      --muted: #9a9aa0;
+      --border: rgba(255, 255, 255, 0.11);
+      --accent: #f5f5f5;
+      --glass-shadow: 0 12px 40px -16px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 65% 40% at 50% -10%, rgba(128, 128, 128, 0.12), transparent 70%);
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .link-underline {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--border);
+      transition: text-decoration-color 0.2s ease, color 0.2s ease;
+    }
+    .link-underline:hover {
+      text-decoration-color: var(--text);
+    }
+
+    .bracket-btn {
+      font-size: 0.875rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.2s ease;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .bracket-btn:hover, .bracket-btn.active {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .row-border {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .surface-card {
+      background-color: var(--bg-soft);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid var(--border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-panel {
+      background-color: var(--bg-soft);
+      backdrop-filter: blur(20px) saturate(130%);
+      -webkit-backdrop-filter: blur(20px) saturate(130%);
+      border: 1px solid var(--border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 14px;
+      padding: 0.25rem 1rem;
+    }
+
+    .accent-text { color: var(--accent); }
+    .accent-bar {
+      background-color: var(--accent);
+      transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes chartDraw {
+      from {
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes chartAreaFade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .chart-line-animate {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      animation: chartDraw 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .chart-area-animate {
+      animation: chartAreaFade 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .container-narrow {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 5.5rem 1.25rem 4rem;
+    }
+
+    @media (max-width: 640px) {
+      .container-narrow { padding-top: 3rem; }
+    }
+  </style>
+</head>
+<body class="dark">
+  <!-- Main Single-Column Editorial Container -->
+  <div class="container-narrow">
+
+    <!-- ==================== VIEW: HOME ==================== -->
+    <main id="view-home" class="space-y-12">
+      <!-- Header / Bio -->
+      <header class="space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <h1 id="siteHandle" class="text-[28px] sm:text-[32px] font-bold tracking-tight accent-text leading-none">@razoorr</h1>
+            <button onclick="toggleTheme()" class="bracket-btn text-xs" title="Toggle theme">
+              [ <span id="themeIcon">☀</span> ]
+            </button>
+            <div class="flex flex-col items-start gap-0.5" role="group" aria-label="Language selector">
+              <span id="translatorLabel" class="text-[10px] leading-none tracking-wide" style="color: var(--muted);">Translators</span>
+              <div class="flex items-center gap-1.5 text-xs">
+                <button onclick="setLang('en')" class="bracket-btn lang-btn active" data-lang="en">[ EN ]</button>
+                <button onclick="setLang('pt')" class="bracket-btn lang-btn" data-lang="pt">[ PT ]</button>
+                <button onclick="setLang('zh')" class="bracket-btn lang-btn" data-lang="zh">[ 中文 ]</button>
+              </div>
+            </div>
+          </div>
+          <button id="customizeBtn" onclick="openCustomizeModal()" class="bracket-btn text-xs hidden" title="Customize site">
+            [ Customize ]
+          </button>
+        </div>
+
+        <p id="siteEmail" class="text-sm font-medium">razortech.collab@gmail.com</p>
+
+        <p id="siteBio" class="text-[15px] leading-relaxed" style="color: var(--muted);">
+          I post setup and PC content on TikTok, Instagram, and YouTube — upgrades, studio audio, and minimalist reviews.
+        </p>
+
+        <!-- Socials Inline -->
+        <div id="socialLinksRow" class="flex flex-wrap items-center gap-2 text-sm pt-1">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Primary Actions -->
+        <div class="flex items-center gap-5 pt-2 text-sm">
+          <button id="mediaKitNavBtn" onclick="switchView('mediakit')" class="bracket-btn">[ Media kit ]</button>
+          <a id="headerEmailLink" href="https://mail.google.com/mail/?view=cm&fs=1&to=razortech.collab@gmail.com" target="_blank" rel="noopener noreferrer" class="link-underline font-medium inline-flex items-center gap-1">
+            Email <span class="text-xs">↗</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Featured Latest Video -->
+      <section class="space-y-2.5">
+        <a id="featuredVideoCard" href="https://youtu.be/6Dn3QyB4UOk?si=YKBU2ICx-taRtHeS" target="_blank" rel="noopener noreferrer" class="block relative rounded-xl overflow-hidden group surface-card">
+          <img id="featuredVideoImg" src="https://img.youtube.com/vi/6Dn3QyB4UOk/maxresdefault.jpg" onerror="this.src='https://img.youtube.com/vi/6Dn3QyB4UOk/hqdefault.jpg'" alt="Latest video" class="w-full h-56 sm:h-64 object-cover group-hover:scale-[1.01] transition duration-300" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/15"></div>
+          <span class="absolute top-3 left-3 text-[11px] font-mono text-white/90 tracking-wide px-2 py-0.5 rounded-full bg-black/40 backdrop-blur-md border border-white/15">[NEW]</span>
+          <div class="absolute bottom-4 left-4 right-4 text-white">
+            <p id="featuredVideoTitle" class="text-sm sm:text-base font-semibold leading-snug">CLEAN SETUP TOUR (SHOWED EVERYTHING)</p>
+            <p id="featuredVideoMeta" class="text-xs text-white/75 mt-0.5">Latest video · YouTube</p>
+          </div>
+        </a>
+        <div class="flex items-center justify-between text-xs" style="color: var(--muted);">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center gap-1">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              <span id="featuredViews">22K</span>
+            </span>
+            <span>·</span>
+            <span class="inline-flex items-center gap-1">
+              <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
+              <span id="featuredLikes">539</span>
+            </span>
+            <span>·</span>
+            <span class="inline-flex items-center gap-1">
+              <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+              <span id="featuredComments">103</span>
+            </span>
+            <span>·</span>
+            <span id="featuredAge">2 weeks ago</span>
+          </div>
+          <a id="featuredVideoOut" href="https://youtu.be/6Dn3QyB4UOk?si=YKBU2ICx-taRtHeS" target="_blank" rel="noopener noreferrer" class="link-underline text-[13px] shrink-0" style="color: var(--text);">YouTube ↗</a>
+        </div>
+      </section>
+
+      <!-- Recent Sponsors -->
+      <section class="space-y-3">
+        <h2 id="sponsorsHeading" class="text-sm font-semibold pb-1">Recent sponsors</h2>
+        <div id="sponsorsList" class="glass-panel">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- My Gear -->
+      <section class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+          <h2 id="gearHeading" class="text-sm font-semibold">My Gear</h2>
+          <div id="gearTabs" class="flex items-center gap-3 text-xs">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+        <div id="gearList" class="glass-panel">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="pt-8 space-y-6 text-center">
+        <p id="footerEnquiries" class="text-xs" style="color: var(--muted);">
+          Brand and collaboration enquiries → <button onclick="switchView('mediakit')" class="link-underline font-medium" style="color: var(--text);">Media kit</button>
+        </p>
+        <p id="footerCopy" class="text-[11px]" style="color: var(--muted);">© 2026 [ razoorr ]</p>
+      </footer>
+    </main>
+
+    <!-- ==================== VIEW: MEDIA KIT ==================== -->
+    <main id="view-mediakit" class="hidden space-y-10">
+      <header class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h1 id="mkTitle" class="text-[28px] sm:text-[32px] font-bold tracking-tight accent-text">Media kit</h1>
+          <button id="mkBackBtn" onclick="switchView('home')" class="link-underline text-sm">← Home</button>
+        </div>
+        <div id="mkSocialRow" class="flex flex-wrap items-center gap-2 text-sm"></div>
+        <p id="mkDesc" class="text-sm leading-relaxed" style="color: var(--muted);">
+          Stats, past brand collaborations, and deliverables across TikTok, Instagram, and YouTube.
+        </p>
+        <div class="flex items-center gap-5 pt-1 text-sm">
+          <a id="mkWorkLink" href="https://mail.google.com/mail/?view=cm&fs=1&to=razortech.collab@gmail.com&su=Collaboration%20%E2%80%94%20Razor" target="_blank" rel="noopener noreferrer" class="link-underline font-medium">Work with me ↗</a>
+          <button id="mkCopyEmailBtn" onclick="copyText(state.email, i18n[currentLang].emailCopied)" class="bracket-btn">[ Copy email ]</button>
+        </div>
+      </header>
+
+      <!-- Platform Filter Tabs -->
+      <section class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs row-border pb-3">
+          <div class="flex items-center gap-3">
+            <button onclick="setMkPlatform('All')" class="bracket-btn mk-plat-btn active" data-plat="All">[ All ]</button>
+            <button onclick="setMkPlatform('TikTok')" class="bracket-btn mk-plat-btn" data-plat="TikTok">[ TikTok ]</button>
+            <button onclick="setMkPlatform('Instagram')" class="bracket-btn mk-plat-btn" data-plat="Instagram">[ Instagram ]</button>
+            <button onclick="setMkPlatform('YouTube')" class="bracket-btn mk-plat-btn" data-plat="YouTube">[ YouTube ]</button>
+          </div>
+          <span id="mkLast30Days" class="bracket-btn">[ Last 30 days ]</span>
+        </div>
+
+        <p class="text-xs flex items-center gap-2" style="color: var(--muted);">
+          <span class="w-2 h-2 rounded-full inline-block" style="background-color: var(--text);"></span>
+          <span id="mkUpdatedDate">Updated 20 Dec 2026</span>
+        </p>
+
+        <!-- Key Metrics -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-6 py-2">
+          <div>
+            <p id="mkFollowersLabel" class="text-xs" style="color: var(--muted);">Total followers</p>
+            <p id="mkTotalFollowers" class="text-2xl font-bold tracking-tight mt-1">—</p>
+          </div>
+          <div>
+            <p id="mkViewsLabel" class="text-xs" style="color: var(--muted);">Views</p>
+            <p id="mkTotalViews" class="text-2xl font-bold tracking-tight mt-1">—</p>
+          </div>
+          <div>
+            <p id="mkEngagementLabel" class="text-xs" style="color: var(--muted);">Engagement rate</p>
+            <p id="mkEngagement" class="text-2xl font-bold tracking-tight mt-1">—</p>
+          </div>
+        </div>
+
+        <!-- Minimal SVG Trend Line -->
+        <div class="pt-2">
+          <svg id="mkTrendSvg" viewBox="0 0 520 120" class="w-full h-32 overflow-visible" fill="none">
+            <defs>
+              <linearGradient id="accentGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="24" x2="520" y2="24" stroke="var(--border)" stroke-dasharray="3 4" stroke-width="1" />
+            <line x1="0" y1="62" x2="520" y2="62" stroke="var(--border)" stroke-dasharray="3 4" stroke-width="1" />
+            <line x1="0" y1="100" x2="520" y2="100" stroke="var(--border)" stroke-dasharray="3 4" stroke-width="1" />
+            <path id="mkTrendArea" d="M0,90 C60,70 100,45 160,55 C220,65 260,25 320,40 C380,55 430,15 520,38 L520,120 L0,120 Z" fill="url(#accentGrad)" class="chart-area-animate" />
+            <path id="mkTrendLine" pathLength="1" d="M0,90 C60,70 100,45 160,55 C220,65 260,25 320,40 C380,55 430,15 520,38" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" class="chart-line-animate" />
+          </svg>
+          <div class="flex justify-between text-[11px] pt-2" style="color: var(--muted);">
+            <span id="mkTrendScaleMin">0</span>
+            <span id="mkTrend30DaysAgo">30 days ago</span>
+            <span id="mkTrendScaleMax">scale</span>
+            <span id="mkTrendToday">Today</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Followers by Platform -->
+      <section class="space-y-4">
+        <div class="flex justify-between text-xs row-border pb-2">
+          <span id="mkFollowersByPlatTitle" class="font-semibold">Followers by platform</span>
+          <span id="mkFollowersColTitle" style="color: var(--muted);">Followers</span>
+        </div>
+        <div id="mkFollowersBars" class="space-y-4 text-xs"></div>
+      </section>
+
+      <!-- Audience by Country (TikTok) -->
+      <section class="space-y-4">
+        <div class="flex justify-between text-xs row-border pb-2">
+          <span id="mkAudienceCountryTitle" class="font-semibold">Audience by country</span>
+          <span style="color: var(--muted);">TikTok</span>
+        </div>
+        <div id="mkCountriesBars" class="space-y-3 text-xs"></div>
+      </section>
+
+      <!-- Demographics (Gender & Age) -->
+      <section class="space-y-4">
+        <div class="flex justify-between text-xs row-border pb-2">
+          <span id="mkDemographicsTitle" class="font-semibold">Demographics</span>
+          <span style="color: var(--muted);">TikTok Studio</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
+          <div class="space-y-2.5">
+            <p id="mkGenderTitle" class="font-medium" style="color: var(--muted);">Gender</p>
+            <div class="flex justify-between"><span id="mkGenderMale">Male</span><span class="font-medium">75%</span></div>
+            <div class="w-full h-[2px]" style="background: var(--border);"><div class="h-full accent-bar" style="width: 75%;"></div></div>
+            <div class="flex justify-between pt-1"><span id="mkGenderFemale">Female</span><span class="font-medium">24%</span></div>
+            <div class="w-full h-[2px]" style="background: var(--border);"><div class="h-full accent-bar" style="width: 24%;"></div></div>
+            <div class="flex justify-between pt-1"><span id="mkGenderOther">Other</span><span class="font-medium">1%</span></div>
+            <div class="w-full h-[2px]" style="background: var(--border);"><div class="h-full accent-bar" style="width: 1%;"></div></div>
+          </div>
+          <div class="space-y-2.5">
+            <p id="mkAgeTitle" class="font-medium" style="color: var(--muted);">Age</p>
+            <div class="w-full h-[2px]" style="background: var(--border);"><div class="h-full accent-bar" style="width: 11.3%;"></div></div>
+            <div class="flex justify-between pt-1"><span>45–54</span><span class="font-medium">6.4%</span></div>
+            <div class="w-full h-[2px]" style="background: var(--border);"><div class="h-full accent-bar" style="width: 6.4%;"></div></div>
+            <div class="flex justify-between pt-1"><span>55+</span><span class="font-medium">3.1%</span></div>
+            <div class="w-full h-[2px]" style="background: var(--border);"><div class="h-full accent-bar" style="width: 3.1%;"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Top Posts (TikTok) -->
+      <section class="space-y-3">
+        <div class="flex justify-between text-xs row-border pb-2">
+          <span id="mkTopPostsTitle" class="font-semibold">Top posts</span>
+          <span id="mkTopPostsSub" style="color: var(--muted);">All-time views</span>
+        </div>
+        <div id="mkTopPostsList" class="glass-panel"></div>
+      </section>
+
+      <!-- What I offer -->
+      <section class="space-y-3">
+        <h2 id="mkOfferTitle" class="text-sm font-semibold row-border pb-2">What I offer</h2>
+        <div class="row-border py-3">
+          <p id="mkOffer1Title" class="text-sm font-semibold">Short-form video</p>
+          <p id="mkOffer1Desc" class="text-xs mt-0.5" style="color: var(--muted);">Native content for TikTok, Reels, and Shorts.</p>
+        </div>
+        <div class="row-border py-3">
+          <p id="mkOffer2Title" class="text-sm font-semibold">Long-form review</p>
+          <p id="mkOffer2Desc" class="text-xs mt-0.5" style="color: var(--muted);">In-depth reviews and unboxings for YouTube.</p>
+        </div>
+        <div class="row-border py-3">
+          <p id="mkOffer3Title" class="text-sm font-semibold">Product photography</p>
+          <p id="mkOffer3Desc" class="text-xs mt-0.5" style="color: var(--muted);">Clean desk shots for product launches.</p>
+        </div>
+      </section>
+
+      <!-- Partners -->
+      <section class="space-y-3">
+        <h2 id="mkPartnersTitle" class="text-sm font-semibold pb-1">Partners</h2>
+        <div id="mkPartnersList" class="glass-panel"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Minimal Customize Modal -->
+  <div id="customizeModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="surface-card rounded-xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between row-border pb-2">
+        <h3 class="text-sm font-semibold">Customizar site</h3>
+        <button onclick="closeCustomizeModal()" class="bracket-btn">[ Fechar ]</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block mb-1" style="color: var(--muted);">Handle (@)</label>
+          <input id="inpHandle" type="text" class="w-full p-2 rounded border bg-transparent" style="border-color: var(--border);" />
+        </div>
+        <div>
+          <label class="block mb-1" style="color: var(--muted);">Email</label>
+          <input id="inpEmail" type="email" class="w-full p-2 rounded border bg-transparent" style="border-color: var(--border);" />
+        </div>
+        <div>
+          <label class="block mb-1" style="color: var(--muted);">Bio</label>
+          <textarea id="inpBio" rows="2" class="w-full p-2 rounded border bg-transparent" style="border-color: var(--border);"></textarea>
+        </div>
+        <div>
+          <label class="block mb-1" style="color: var(--muted);">Título do vídeo em destaque</label>
+          <input id="inpVideoTitle" type="text" class="w-full p-2 rounded border bg-transparent" style="border-color: var(--border);" />
+        </div>
+        <div>
+          <label class="block mb-1" style="color: var(--muted);">Link do vídeo em destaque</label>
+          <input id="inpVideoUrl" type="text" class="w-full p-2 rounded border bg-transparent" style="border-color: var(--border);" />
+        </div>
+        <div>
+          <label class="block mb-1" style="color: var(--muted);">URL da thumbnail do vídeo</label>
+          <input id="inpVideoImg" type="text" class="w-full p-2 rounded border bg-transparent" style="border-color: var(--border);" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block mb-1" style="color: var(--muted);">Views</label>
+            <input id="inpVideoViews" type="text" class="w-full p-2 rounded border bg-transparent" style="border-color: var(--border);" placeholder="3.8k" />
+          </div>
+          <div>
+            <label class="block mb-1" style="color: var(--muted);">Likes</label>
+            <input id="inpVideoLikes" type="text" class="w-full p-2 rounded border bg-transparent" style="border-color: var(--border);" placeholder="—" />
+          </div>
+          <div>
+            <label class="block mb-1" style="color: var(--muted);">Comentários</label>
+            <input id="inpVideoComments" type="text" class="w-full p-2 rounded border bg-transparent" style="border-color: var(--border);" placeholder="—" />
+          </div>
+          <div>
+            <label class="block mb-1" style="color: var(--muted);">Tempo/Data</label>
+            <input id="inpVideoAge" type="text" class="w-full p-2 rounded border bg-transparent" style="border-color: var(--border);" placeholder="há 12 dias" />
+          </div>
+        </div>
+        <div class="pt-2">
+          <button onclick="saveCustomizations()" class="w-full py-2.5 text-xs font-semibold rounded" style="background-color: var(--accent); color: var(--bg);">
+            Salvar alterações
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 text-xs px-4 py-2 rounded surface-card hidden z-[60]"></div>
+
+  <script>
+    const i18n = {
+      en: {
+        htmlLang: 'en',
+        translatorLabel: 'Translators',
+        bio: 'I post setup and PC content on TikTok, Instagram, and YouTube — upgrades, studio audio, and minimalist reviews.',
+        mediaKitNav: '[ Media kit ]',
+        email: 'Email',
+        newBadge: '[NEW]',
+        videoMeta: 'Latest video · YouTube',
+        viewsLabel: '22K',
+        ageLabel: '2 weeks ago',
+        sponsorsTitle: 'Recent sponsors',
+        gearTitle: 'My Gear',
+        gearCats: { Core: 'Core', Peripherals: 'Peripherals', 'PC build': 'PC build' },
+        emptyGear: 'No items in this category.',
+        openLink: 'Open',
+        copyCode: '[ Copy ]',
+        shopLink: 'Shop',
+        footerEnquiriesPrefix: 'Brand and collaboration enquiries → ',
+        footerEnquiriesLink: 'Media kit',
+        mkTitle: 'Media kit',
+        mkBack: '← Home',
+        mkDesc: 'Stats, past brand collaborations, and deliverables across TikTok, Instagram, and YouTube.',
+        mkWorkWithMe: 'Work with me ↗',
+        mkCopyEmail: '[ Copy email ]',
+        emailCopied: 'Email copied!',
+        mkLast30Days: '[ Last 30 days ]',
+        mkUpdated: 'Updated 20 Dec 2026',
+        mkTotalFollowers: 'Total followers',
+        mkViews: 'Views',
+        mkEngagement: 'Engagement rate',
+        mk30DaysAgo: '30 days ago',
+        mkToday: 'Today',
+        mkPeakPrefix: 'peak',
+        mkFollowersByPlat: 'Followers by platform',
+        mkFollowersCol: 'Followers',
+        mkAudienceCountry: 'Audience by country',
+        mkGender: 'Gender',
+        mkMale: 'Male',
+        mkFemale: 'Female',
+        mkOther: 'Other',
+        mkAge: 'Age',
+        mkTopPosts: 'Top posts',
+        mkAllTimeViews: 'All-time views',
+        mkOfferTitle: 'What I offer',
+        mkOffer1Title: 'Short-form video',
+        mkOffer1Desc: 'Native content for TikTok, Reels, and Shorts.',
+        mkOffer2Title: 'Long-form review',
+        mkOffer2Desc: 'In-depth reviews and unboxings for YouTube.',
+        mkOffer3Title: 'Product photography',
+        mkOffer3Desc: 'Clean desk shots for product launches.',
+        mkPartners: 'Partners',
+        collabSubject: 'Collaboration',
+        interactionsTpl: (inter, likes, com, shares) => `${inter} interactions (${likes} likes · ${com} comments · ${shares} shares)`,
+        sponsorSub: {
+          FIFINE: 'Audio gear',
+          'Fosi Audio': 'DAC / Amp',
+          CVJ: 'IEM / Audio',
+          'Zhulinniao Z2': 'IEM / Audio',
+          GCZ: 'Projector'
+        },
+        sponsorDesc: {
+          FIFINE: 'Dynamic microphones and audio mixer (K688, AM8, SC3, and BM88).',
+          'Fosi Audio': 'Fosi Audio C3 for headphones and IEMs with independent mic control.',
+          CVJ: 'CVJ Vivian in-ear monitor for gaming and content creation.',
+          'Zhulinniao Z2': 'Zhulinniao Z2 in-ear monitor for detailed setup audio.',
+          GCZ: 'GCZ 006 projector for desk ambiance.'
+        },
+        gearDesc: {
+          'Acer Nitro 27" 240Hz': 'Monitor',
+          'Fifine K688': 'USB/XLR dynamic microphone',
+          'Fifine AM8': 'Dynamic microphone',
+          'Fifine SC3': 'Audio mixer',
+          'Fifine BM88': 'Low-profile boom arm',
+          'Fosi Audio C3': 'DAC / Amp',
+          'Zinnia Nimbo 110': 'Gas spring monitor arm',
+          'Zhulinniao Z2': 'In-ear monitor',
+          'CVJ Vivian': 'In-ear monitor',
+          'QKZ': 'In-ear monitor',
+          'MAD 60 V2': 'Hall Effect keyboard',
+          'TGT Sherman': 'Compact keyboard',
+          'AMD Ryzen 5 5700': '8-Core processor',
+          'ASUS ROG Strix RX 5700 XT': '8GB graphics card',
+          'MSI A520M-A PRO': 'AM4 motherboard',
+          '16 GB RAM DDR4': 'Memory',
+          'Samsung QVO 1TB + Kingston 500GB': 'SSD storage',
+          'Gamdias Chione GL360 v2': '360mm AIO liquid cooler',
+          'Seasonic 750W 80+ Gold': 'Modular power supply',
+          'Lian Li O11 Mini': 'Compact modular case'
+        }
+      },
+      pt: {
+        htmlLang: 'pt-BR',
+        translatorLabel: 'Tradutores',
+        bio: 'Eu posto conteúdo de setup e PC no TikTok, Instagram e YouTube — upgrades, áudio de estúdio e reviews minimalistas.',
+        mediaKitNav: '[ Media kit ]',
+        email: 'Email',
+        newBadge: '[NEW]',
+        videoMeta: 'Latest video · YouTube',
+        viewsLabel: '22 mil',
+        ageLabel: 'há 2 sem.',
+        sponsorsTitle: 'Recent sponsors',
+        gearTitle: 'My Gear',
+        gearCats: { Core: 'Core', Peripherals: 'Peripherals', 'PC build': 'PC build' },
+        emptyGear: 'Nenhum item nesta categoria.',
+        openLink: 'Open',
+        copyCode: '[ Copy ]',
+        shopLink: 'Shop',
+        footerEnquiriesPrefix: 'Brand and collaboration enquiries → ',
+        footerEnquiriesLink: 'Media kit',
+        mkTitle: 'Media kit',
+        mkBack: '← Home',
+        mkDesc: 'Estatísticas, trabalhos anteriores com marcas e formatos disponíveis no TikTok, Instagram e YouTube.',
+        mkWorkWithMe: 'Work with me ↗',
+        mkCopyEmail: '[ Copy email ]',
+        emailCopied: 'Email copiado!',
+        mkLast30Days: '[ Last 30 days ]',
+        mkUpdated: 'Updated 20 Dec 2026',
+        mkTotalFollowers: 'Total followers',
+        mkViews: 'Views',
+        mkEngagement: 'Engagement rate',
+        mk30DaysAgo: '30 days ago',
+        mkToday: 'Today',
+        mkPeakPrefix: 'pico',
+        mkFollowersByPlat: 'Followers by platform',
+        mkFollowersCol: 'Followers',
+        mkAudienceCountry: 'Audience by country',
+        mkGender: 'Gender',
+        mkMale: 'Male',
+        mkFemale: 'Female',
+        mkOther: 'Other',
+        mkAge: 'Age',
+        mkTopPosts: 'Top posts',
+        mkAllTimeViews: 'All-time views',
+        mkOfferTitle: 'What I offer',
+        mkOffer1Title: 'Short-form video',
+        mkOffer1Desc: 'Conteúdo nativo para TikTok, Reels e Shorts.',
+        mkOffer2Title: 'Long-form review',
+        mkOffer2Desc: 'Reviews detalhados e unboxing para YouTube.',
+        mkOffer3Title: 'Product photography',
+        mkOffer3Desc: 'Fotos limpas no setup para lançamento.',
+        mkPartners: 'Partners',
+        collabSubject: 'Colaboração',
+        interactionsTpl: (inter, likes, com, shares) => `${inter} interações (${likes} curtidas · ${com} com. · ${shares} shares)`,
+        sponsorSub: {
+          FIFINE: 'Audio gear',
+          'Fosi Audio': 'DAC / Amp',
+          CVJ: 'IEM / Audio',
+          'Zhulinniao Z2': 'IEM / Audio',
+          GCZ: 'Projetor'
+        },
+        sponsorDesc: {
+          FIFINE: 'Microfones dinâmicos e mixer de áudio (K688, AM8, SC3 e BM88).',
+          'Fosi Audio': 'Fosi Audio C3 para fones e IEMs com controle de microfone independente.',
+          CVJ: 'Fone intra-auricular CVJ Vivian para jogos e criação de conteúdo.',
+          'Zhulinniao Z2': 'Fone intra-auricular Zhulinniao Z2 para áudio detalhado e setup.',
+          GCZ: 'Projetor GCZ 006 para setup e ambiente.'
+        },
+        gearDesc: {
+          'Acer Nitro 27" 240Hz': 'Monitor',
+          'Fifine K688': 'Microfone dinâmico USB/XLR',
+          'Fifine AM8': 'Microfone dinâmico',
+          'Fifine SC3': 'Mixer de áudio',
+          'Fifine BM88': 'Braço articulado low-profile',
+          'Fosi Audio C3': 'DAC / Amp',
+          'Zinnia Nimbo 110': 'Suporte articulado a gás',
+          'Zhulinniao Z2': 'Fone intra-auricular',
+          'CVJ Vivian': 'Fone intra-auricular',
+          'QKZ': 'Fone intra-auricular',
+          'MAD 60 V2': 'Teclado Hall Effect',
+          'TGT Sherman': 'Teclado compacto',
+          'AMD Ryzen 5 5700': 'Processador 8-Core',
+          'ASUS ROG Strix RX 5700 XT': 'Placa de vídeo 8GB',
+          'MSI A520M-A PRO': 'Placa-mãe AM4',
+          '16 GB RAM DDR4': 'Memória',
+          'Samsung QVO 1TB + Kingston 500GB': 'Armazenamento SSD',
+          'Gamdias Chione GL360 v2': 'Water Cooler 360mm',
+          'Seasonic 750W 80+ Gold': 'Fonte modular',
+          'Lian Li O11 Mini': 'Gabinete modular compacto'
+        }
+      },
+      zh: {
+        htmlLang: 'zh-CN',
+        translatorLabel: '翻译器',
+        bio: '在 TikTok、Instagram 和 YouTube 分享装机与桌面内容——硬件升级、录音音频与极简评测。',
+        mediaKitNav: '[ 媒体资料 ]',
+        email: '邮箱',
+        newBadge: '[最新]',
+        videoMeta: '最新视频 · YouTube',
+        viewsLabel: '2.2万',
+        ageLabel: '2周前',
+        sponsorsTitle: '近期合作品牌',
+        gearTitle: '我的装备',
+        gearCats: { Core: '核心设备', Peripherals: '外设', 'PC build': '主机配置' },
+        emptyGear: '该分类下暂无装备。',
+        openLink: '打开',
+        copyCode: '[ 复制 ]',
+        shopLink: '购买',
+        footerEnquiriesPrefix: '商务与合作联系 → ',
+        footerEnquiriesLink: '媒体资料',
+        mkTitle: '媒体资料',
+        mkBack: '← 返回首页',
+        mkDesc: 'TikTok、Instagram 与 YouTube 的数据表现、过往品牌合作及交付形式。',
+        mkWorkWithMe: '商务合作 ↗',
+        mkCopyEmail: '[ 复制邮箱 ]',
+        emailCopied: '邮箱已复制！',
+        mkLast30Days: '[ 近30天 ]',
+        mkUpdated: '更新于 2026年12月20日',
+        mkTotalFollowers: '总粉丝数',
+        mkViews: '播放量',
+        mkEngagement: '互动率',
+        mk30DaysAgo: '30天前',
+        mkToday: '今天',
+        mkPeakPrefix: '峰值',
+        mkFollowersByPlat: '各平台粉丝分布',
+        mkFollowersCol: '粉丝数',
+        mkAudienceCountry: '受众国家/地区',
+        mkGender: '性别',
+        mkMale: '男性',
+        mkFemale: '女性',
+        mkOther: '其他',
+        mkAge: '年龄',
+        mkTopPosts: '热门内容',
+        mkAllTimeViews: '累计播放',
+        mkOfferTitle: '合作形式',
+        mkOffer1Title: '短视频',
+        mkOffer1Desc: '适用于 TikTok、Reels 与 Shorts 的原生内容。',
+        mkOffer2Title: '长视频评测',
+        mkOffer2Desc: '适用于 YouTube 的深度评测与开箱。',
+        mkOffer3Title: '产品摄影',
+        mkOffer3Desc: '适用于新品发布的干净桌面实拍。',
+        mkPartners: '合作伙伴',
+        collabSubject: '商务合作',
+        interactionsTpl: (inter, likes, com, shares) => `${inter} 次互动（${likes} 赞 · ${com} 评论 · ${shares} 分享）`,
+        sponsorSub: {
+          FIFINE: '音频设备',
+          'Fosi Audio': '解码耳放',
+          CVJ: '入耳式耳机 / 音频',
+          'Zhulinniao Z2': '入耳式耳机 / 音频',
+          GCZ: '投影仪'
+        },
+        sponsorDesc: {
+          FIFINE: '动圈麦克风与调音台（K688、AM8、SC3 和 BM88）。',
+          'Fosi Audio': 'Fosi Audio C3 耳机与 IEM 解码耳放，支持独立麦克风控制。',
+          CVJ: 'CVJ Vivian 入耳式耳机，适合游戏与内容创作。',
+          'Zhulinniao Z2': 'Zhulinniao Z2 入耳式耳机，提供细腻的桌面听感。',
+          GCZ: 'GCZ 006 投影仪，营造桌面氛围。'
+        },
+        gearDesc: {
+          'Acer Nitro 27" 240Hz': '显示器',
+          'Fifine K688': 'USB/XLR 动圈麦克风',
+          'Fifine AM8': '动圈麦克风',
+          'Fifine SC3': '音频调音台',
+          'Fifine BM88': '下沉式悬臂支架',
+          'Fosi Audio C3': '解码耳放',
+          'Zinnia Nimbo 110': '气弹簧显示器支架',
+          'Zhulinniao Z2': '入耳式耳机',
+          'CVJ Vivian': '入耳式耳机',
+          'QKZ': '入耳式耳机',
+          'MAD 60 V2': '磁轴键盘',
+          'TGT Sherman': '紧凑型键盘',
+          'AMD Ryzen 5 5700': '8核处理器',
+          'ASUS ROG Strix RX 5700 XT': '8GB 显卡',
+          'MSI A520M-A PRO': 'AM4 主板',
+          '16 GB RAM DDR4': '内存',
+          'Samsung QVO 1TB + Kingston 500GB': '固态硬盘',
+          'Gamdias Chione GL360 v2': '360mm 水冷',
+          'Seasonic 750W 80+ Gold': '模组电源',
+          'Lian Li O11 Mini': '紧凑型模块化机箱'
+        }
+      }
+    };
+
+    const defaultState = {
+      dark: true,
+      lang: 'en',
+      handle: '@razoorr',
+      email: 'razortech.collab@gmail.com',
+      bio: i18n.en.bio,
+      featuredVideo: {
+        title: 'CLEAN SETUP TOUR (SHOWED EVERYTHING)',
+        meta: 'Latest video · YouTube',
+        url: 'https://youtu.be/6Dn3QyB4UOk?si=YKBU2ICx-taRtHeS',
+        image: 'https://img.youtube.com/vi/6Dn3QyB4UOk/maxresdefault.jpg',
+        views: '22K',
+        likes: '539',
+        comments: '103',
+        age: '2 weeks ago'
+      },
+      socials: [
+        { name: 'TikTok', stat: '@.razoorr', url: 'https://www.tiktok.com/@.razoorr' },
+        { name: 'Instagram', stat: '@razoo_.r', url: 'https://www.instagram.com/razoo_.r/' },
+        { name: 'YouTube', stat: '@razoorrr', url: 'https://www.youtube.com/@razoorrr' }
+      ],
+      sponsors: [
+        { name: 'FIFINE', sub: 'Audio gear', desc: i18n.en.sponsorDesc.FIFINE, image: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI0IiBmaWxsPSIjMDcwNzA4Ii8+PHRleHQgeD0iNjQiIHk9Ijc4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmZmZmIiBmb250LWZhbWlseT0iSW50ZXIsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjYwMCIgbGV0dGVyLXNwYWNpbmc9Ii0wLjUiPmZpZmluZTwvdGV4dD48cGF0aCBkPSJNNDIgNTQgUTY0IDY2IDg2IDU0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlMTFkMmUiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjQ1IiByPSIzIiBmaWxsPSIjZTExZDJlIi8+PGNpcmNsZSBjeD0iNzkiIGN5PSI0NSIgcj0iMyIgZmlsbD0iI2UxMWQyZSIvPjwvc3ZnPg==', code: '', linkText: 'Shop', url: 'https://fifinemicrophone.com' },
+        { name: 'Fosi Audio', sub: 'DAC / Amp', desc: i18n.en.sponsorDesc['Fosi Audio'], image: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI0IiBmaWxsPSIjMDAwMDAwIi8+PHBhdGggZD0iTTU0IDM4YzAtMTMgMTEtMjIgMjYtMjJoMjJ2MTdIOFZjLTYgMy0xMSA5LTE1WiIgZmlsbD0iI2ZmZmZmZiIvPjxwYXRoIGQ9Ik01MCA1NGMwLTEwIDktMTcgMjEtMTdoMzF2MTZINzZjLTUgOS05IDE0LTkgMjR2MjNjMCAxMy0xMSAyMy0yNSAyMy0xMyAwLTIzLTktMjMtMjEgMC0xMiAxMS0yMSAyNC0yMSA0IDAgNyAxIDEwIDJWNTRaIiBmaWxsPSIjZmZmZmZmIi8+PC9zdmc+', code: '', linkText: 'Shop', url: 'https://fosiaudio.com' },
+        { name: 'CVJ', sub: 'IEM / Audio', desc: i18n.en.sponsorDesc.CVJ, image: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2224%22%20fill%3D%22%23f2f2f2%22/%3E%3Cpath%20d%3D%22M20%2066%20c0-14%2011-22%2027-22%20h15%20l-3%2013%20H46%20c-7%200-12%203-12%208%200%204%203%206%209%206%20h18%20l-3%2014%20H37%20c-11%200-17-6-17-15z%22%20fill%3D%22%23d92626%22/%3E%3Cpath%20d%3D%22M58%2044%20h15%20l7%2028%2016-28%20h13%20L79%2085%20H66%20z%22%20fill%3D%22%23d92626%22/%3E%3Cpath%20d%3D%22M98%2044%20h14%20l-6%2029%20c-2%209-9%2014-20%2014%20H74%20l4-12%20h11%20c4%200%206-2%207-6z%22%20fill%3D%22%23d92626%22/%3E%3Cpath%20d%3D%22M17%2062%20c-3-16%2014-30%2037-30%20-16%203-27%2013-25%2025%202%2012%2026%2016%2050%2011%2012-2%2022-8%2027-16%20-5%2015-20%2025-41%2027-26%202-44-6-47-28z%22%20fill%3D%22%23d92626%22/%3E%3C/svg%3E', code: '', linkText: 'Shop', url: 'https://pt.aliexpress.com/item/1005009677694851.html?_randl_currency=BRL&_randl_shipto=BR&src=google&src=google&albch=shopping&acnt=603-455-9033&isdl=y&slnk=&plac=&mtctp=&albbt=Google_7_shopping&aff_platform=google&aff_short_key=_oFgTQeV&gclsrc=aw.ds&&albagn=888888&&ds_e_adid=&ds_e_matchtype=&ds_e_device=c&ds_e_network=x&ds_e_product_group_id=&ds_e_product_id=pt1005009677694851&ds_e_product_merchant_id=5851471314&ds_e_product_country=BR&ds_e_product_language=pt&ds_e_product_channel=online&ds_e_product_store_id=&ds_url_v=2&albcp=23498694942&albag=&isSmbAutoCall=false&needSmbHouyi=false&gad_source=1&gad_campaignid=23498702322&gbraid=0AAAABCRFad9gb5g0IToS-3d9-eFsQwVOd&gclid=Cj0KCQiA85jZBhCrARIsAE592k9V_KmrdSabqC1y5ZAopbkwikUBE28mXbTcIvvIFCYLHO08DBlhU_8aAjaQEALw_wcB' },
+        { name: 'Zhulinniao Z2', sub: 'IEM / Audio', desc: i18n.en.sponsorDesc['Zhulinniao Z2'], image: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI0IiBmaWxsPSIjZjJmMmYyIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iNDgiIGZpbGw9IiM3ZjkzNmIiLz48Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSI0MyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjJmMmYyIiBzdHJva2Utd2lkdGg9IjIuNSIvPjxwYXRoIGQ9Ik01OCAyNiBoOSB2NTljMCAxMS02IDE4LTE2IDE5bDUtMTBjNC0yIDUtNSAxMC0xN3oiIGZpbGw9IiNmMmYyZjIiLz48cGF0aCBkPSJNNjcgMzdjMTYgMCAyNyAxMCAyNyAyNSAwIDE0LTggMjMtMjEgMjggOC03IDEyLTE2IDEyLTI2IDAtMTAtNi0xNi0xOC0xN3oiIGZpbGw9IiNmMmYyZjIiLz48cGF0aCBkPSJNNDIgNzZjNy0zIDEzLTMgMTkgMSAtNCAzLTkgNy0xNSAxMCAzLTQgMy02IDMtOXoiIGZpbGw9IiNmMmYyZjIiLz48Y2lyY2xlIGN4PSI1MiIgY3k9Ijk2IiByPSI5IiBmaWxsPSIjZjJmMmYyIi8+PC9zdmc+', code: '', linkText: 'Shop', url: 'https://pt.aliexpress.com/item/1005012975216657.html?spm=a2g0o.productlist.main.1.644e47e1RnKUqV&algo_pvid=7cee1cf3-3494-43ad-8010-f2f26006034f&algo_exp_id=7cee1cf3-3494-43ad-8010-f2f26006034f-0&pdp_ext_f=%7B%22order%22%3A%22222%22%2C%22spu_best_type%22%3A%22price%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&pdp_npi=6%40dis%21BRL%21131.99%21131.99%21%21%21144.06%21144.06%21%4021030cd817977511566615573e0e76%2112000059880775658%21sea%21BR%217534416995%21X%211%210%21n_tag%3A-29911%3Bd%3Afba0a939%3Bm03_new_user%3A-29895&curPageLogUid=nY1oykPViF4R&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005012975216657%7C_p_origin_prod%3A' },
+        { name: 'GCZ', sub: 'Projector', desc: i18n.en.sponsorDesc.GCZ, image: 'https://placehold.co/96x96/18181b/f5f5f5?text=GCZ', code: '', linkText: 'Shop', url: 'https://www.mercadolivre.com.br/projetor-android-4k-profissional-10000-lm-ansi-wi-fi-full-hd-5g-bluetooth-portatil-hdmi-usb-tf/p/MLB67776425?pdp_filters=item_id:MLB7401619876&sid=purchases' }
+      ],
+      sponsors: [
+        { name: 'FIFINE', sub: 'Audio gear', desc: 'Microfones dinâmicos e mixer de áudio (K688, AM8, SC3 e BM88).', image: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI0IiBmaWxsPSIjMDcwNzA4Ii8+PHRleHQgeD0iNjQiIHk9Ijc4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmZmZmIiBmb250LWZhbWlseT0iSW50ZXIsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjYwMCIgbGV0dGVyLXNwYWNpbmc9Ii0wLjUiPmZpZmluZTwvdGV4dD48cGF0aCBkPSJNNDIgNTQgUTY0IDY2IDg2IDU0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlMTFkMmUiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjQ1IiByPSIzIiBmaWxsPSIjZTExZDJlIi8+PGNpcmNsZSBjeD0iNzkiIGN5PSI0NSIgcj0iMyIgZmlsbD0iI2UxMWQyZSIvPjwvc3ZnPg==', code: '', linkText: 'Shop', url: 'https://fifinemicrophone.com' },
+        { name: 'Fosi Audio', sub: 'DAC / Amp', desc: 'Fosi Audio C3 para fones e IEMs com controle de microfone independente.', image: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI0IiBmaWxsPSIjMDAwMDAwIi8+PHBhdGggZD0iTTU0IDM4YzAtMTMgMTEtMjIgMjYtMjJoMjJ2MTdIOFZjLTYgMy0xMSA5LTE1WiIgZmlsbD0iI2ZmZmZmZiIvPjxwYXRoIGQ9Ik01MCA1NGMwLTEwIDktMTcgMjEtMTdoMzF2MTZINzZjLTUgOS05IDE0LTkgMjR2MjNjMCAxMy0xMSAyMy0yNSAyMy0xMyAwLTIzLTktMjMtMjEgMC0xMiAxMS0yMSAyNC0yMSA0IDAgNyAxIDEwIDJWNTRaIiBmaWxsPSIjZmZmZmZmIi8+PC9zdmc+', code: '', linkText: 'Shop', url: 'https://fosiaudio.com' },
+        { name: 'CVJ', sub: 'IEM / Audio', desc: 'Fone intra-auricular CVJ Vivian para jogos e criação de conteúdo.', image: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2224%22%20fill%3D%22%23f2f2f2%22/%3E%3Cpath%20d%3D%22M20%2066%20c0-14%2011-22%2027-22%20h15%20l-3%2013%20H46%20c-7%200-12%203-12%208%200%204%203%206%209%206%20h18%20l-3%2014%20H37%20c-11%200-17-6-17-15z%22%20fill%3D%22%23d92626%22/%3E%3Cpath%20d%3D%22M58%2044%20h15%20l7%2028%2016-28%20h13%20L79%2085%20H66%20z%22%20fill%3D%22%23d92626%22/%3E%3Cpath%20d%3D%22M98%2044%20h14%20l-6%2029%20c-2%209-9%2014-20%2014%20H74%20l4-12%20h11%20c4%200%206-2%207-6z%22%20fill%3D%22%23d92626%22/%3E%3Cpath%20d%3D%22M17%2062%20c-3-16%2014-30%2037-30%20-16%203-27%2013-25%2025%202%2012%2026%2016%2050%2011%2012-2%2022-8%2027-16%20-5%2015-20%2025-41%2027-26%202-44-6-47-28z%22%20fill%3D%22%23d92626%22/%3E%3C/svg%3E', code: '', linkText: 'Shop', url: 'https://pt.aliexpress.com/item/1005009677694851.html?_randl_currency=BRL&_randl_shipto=BR&src=google&src=google&albch=shopping&acnt=603-455-9033&isdl=y&slnk=&plac=&mtctp=&albbt=Google_7_shopping&aff_platform=google&aff_short_key=_oFgTQeV&gclsrc=aw.ds&&albagn=888888&&ds_e_adid=&ds_e_matchtype=&ds_e_device=c&ds_e_network=x&ds_e_product_group_id=&ds_e_product_id=pt1005009677694851&ds_e_product_merchant_id=5851471314&ds_e_product_country=BR&ds_e_product_language=pt&ds_e_product_channel=online&ds_e_product_store_id=&ds_url_v=2&albcp=23498694942&albag=&isSmbAutoCall=false&needSmbHouyi=false&gad_source=1&gad_campaignid=23498702322&gbraid=0AAAABCRFad9gb5g0IToS-3d9-eFsQwVOd&gclid=Cj0KCQiA85jZBhCrARIsAE592k9V_KmrdSabqC1y5ZAopbkwikUBE28mXbTcIvvIFCYLHO08DBlhU_8aAjaQEALw_wcB' },
+        { name: 'Zhulinniao Z2', sub: 'IEM / Audio', desc: 'Fone intra-auricular Zhulinniao Z2 para áudio detalhado e setup.', image: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI0IiBmaWxsPSIjZjJmMmYyIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iNDgiIGZpbGw9IiM3ZjkzNmIiLz48Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSI0MyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjJmMmYyIiBzdHJva2Utd2lkdGg9IjIuNSIvPjxwYXRoIGQ9Ik01OCAyNiBoOSB2NTljMCAxMS02IDE4LTE2IDE5bDUtMTBjNC0yIDUtNSAxMC0xN3oiIGZpbGw9IiNmMmYyZjIiLz48cGF0aCBkPSJNNjcgMzdjMTYgMCAyNyAxMCAyNyAyNSAwIDE0LTggMjMtMjEgMjggOC03IDEyLTE2IDEyLTI2IDAtMTAtNi0xNi0xOC0xN3oiIGZpbGw9IiNmMmYyZjIiLz48cGF0aCBkPSJNNDIgNzZjNy0zIDEzLTMgMTkgMSAtNCAzLTkgNy0xNSAxMCAzLTQgMy02IDMtOXoiIGZpbGw9IiNmMmYyZjIiLz48Y2lyY2xlIGN4PSI1MiIgY3k9Ijk2IiByPSI5IiBmaWxsPSIjZjJmMmYyIi8+PC9zdmc+', code: '', linkText: 'Shop', url: 'https://pt.aliexpress.com/item/1005012975216657.html?spm=a2g0o.productlist.main.1.644e47e1RnKUqV&algo_pvid=7cee1cf3-3494-43ad-8010-f2f26006034f&algo_exp_id=7cee1cf3-3494-43ad-8010-f2f26006034f-0&pdp_ext_f=%7B%22order%22%3A%22222%22%2C%22spu_best_type%22%3A%22price%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&pdp_npi=6%40dis%21BRL%21131.99%21131.99%21%21%21144.06%21144.06%21%4021030cd817977511566615573e0e76%2112000059880775658%21sea%21BR%217534416995%21X%211%210%21n_tag%3A-29911%3Bd%3Afba0a939%3Bm03_new_user%3A-29895&curPageLogUid=nY1oykPViF4R&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005012975216657%7C_p_origin_prod%3A' },
+        { name: 'GCZ', sub: 'Projetor', desc: 'Projetor GCZ 006 para setup e ambiente.', image: 'https://placehold.co/96x96/18181b/f5f5f5?text=GCZ', code: '', linkText: 'Shop', url: 'https://www.mercadolivre.com.br/projetor-android-4k-profissional-10000-lm-ansi-wi-fi-full-hd-5g-bluetooth-portatil-hdmi-usb-tf/p/MLB67776425?pdp_filters=item_id:MLB7401619876&sid=purchases' }
+      ],
+      gear: [
+        { name: 'Acer Nitro 27" 240Hz', desc: 'Monitor', cat: 'Core', url: 'https://br-store.acer.com/monitor-acer-xv270-w3bmiiprx-27h--hdmi--dp--spk-audio-out-lcd-27-um-hx0aa-309/p?srsltid=AY6E962QZ8An1_LrGfPG1TS9bJr_DKwruSOYSIBdD-rl1RoP9FnQiSmZ' },
+        { name: 'Fifine K688', desc: 'Microfone dinâmico USB/XLR', cat: 'Core', url: 'https://pt.aliexpress.com/item/1005006007773971.html?pdp_npi=4%40dis%21BRL%21R%24+600%2C52%21R%24+270%2C80%21%21%21655.45%21295.58%21%402103301a17977514139021174d4713%2112000035295973703%21sh%21BR%217534416995%21X&spm=a2g0o.store_pc_home.allitems_choice_5000022684002.1005006007773971&gatewayAdapt=glo2bra' },
+        { name: 'Fifine AM8', desc: 'Microfone dinâmico', cat: 'Core', url: 'https://pt.aliexpress.com/item/1005006033905180.html?spm=a2g0o.productlist.main.4.5c50752cVfkaaL&aem_p4p_detail=202612192322543832491252290000001769748&algo_pvid=2db35971-f7fd-4f21-a489-97953551cce3&algo_exp_id=2db35971-f7fd-4f21-a489-97953551cce3-3&pdp_ext_f=%7B%22order%22%3A%223679%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&pdp_npi=6%40dis%21BRL%21719.13%21359.57%21%21%21784.90%21392.45%21%402103081117977513743626902e0d8d%2112000035416790549%21sea%21BR%217534416995%21X%211%210%21n_tag%3A-29911%3Bd%3Afba0a939%3Bm03_new_user%3A-29895&curPageLogUid=JhZBlyLcPfv0&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005006033905180%7C_p_origin_prod%3A&search_p4p_id=202612192322543832491252290000001769748_1' },
+        { name: 'Fifine SC3', desc: 'Mixer de áudio', cat: 'Core', url: 'https://pt.aliexpress.com/item/1005006033882389.html?pdp_npi=4%40dis%21BRL%21R%24+752%2C37%21R%24+223%2C70%21%21%21821.19%21244.16%21%402103301a17977514139021174d4713%2112000035457010159%21sh%21BR%217534416995%21X&spm=a2g0o.store_pc_home.allitems_choice_5000022684002.1005006033882389&gatewayAdapt=glo2bra' },
+        { name: 'Fifine BM88', desc: 'Braço articulado low-profile', cat: 'Core', url: 'https://pt.aliexpress.com/item/1005006821201816.html?pdp_npi=4%40dis%21BRL%21R%24%201.008%2C28%21R%24%20342%2C82%21%21%211100.50%21374.17%21%402103301a17977514139021174d4713%2112000038442784646%21sh%21BR%217534416995%21X&spm=a2g0o.store_pc_home.allitems_choice_5000022684002.1005006821201816&gatewayAdapt=glo2bra' },
+        { name: 'Fosi Audio C3', desc: 'DAC / Amp', cat: 'Core', url: 'https://fosiaudio.com/pages/c3-gaming-sound-card-dac-amp' },
+        { name: 'Zinnia Nimbo 110', desc: 'Suporte articulado a gás', cat: 'Core', url: 'https://www.pichau.com.br/suporte-articulado-com-pistao-a-gas-para-monitor-zinnia-nimbo-110-13-pol-a-32-pol-branco-zno-znnbo110-wh01-v2?gad_source=4&gad_campaignid=21234653020&gbraid=0AAAAADvAK90FAjajZyNxVVMIloEJ1Wo8S&gclid=Cj0KCQiAlp7ZBhCRARIsANkTOwI_OOY_7Bm9T98ZVVO80klRJiigrnUzpouE8zWUJmVvPlUPF8Lv8HYaAqrREALw_wcB' },
+        { name: 'Zhulinniao Z2', desc: 'Fone intra-auricular', cat: 'Peripherals', url: 'https://pt.aliexpress.com/item/1005012975216657.html?spm=a2g0o.productlist.main.1.644e47e1RnKUqV&algo_pvid=7cee1cf3-3494-43ad-8010-f2f26006034f&algo_exp_id=7cee1cf3-3494-43ad-8010-f2f26006034f-0&pdp_ext_f=%7B%22order%22%3A%22222%22%2C%22spu_best_type%22%3A%22price%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&pdp_npi=6%40dis%21BRL%21131.99%21131.99%21%21%21144.06%21144.06%21%4021030cd817977511566615573e0e76%2112000059880775658%21sea%21BR%217534416995%21X%211%210%21n_tag%3A-29911%3Bd%3Afba0a939%3Bm03_new_user%3A-29895&curPageLogUid=nY1oykPViF4R&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005012975216657%7C_p_origin_prod%3A' },
+        { name: 'CVJ Vivian', desc: 'Fone intra-auricular', cat: 'Peripherals', url: 'https://pt.aliexpress.com/item/1005009677694851.html?_randl_currency=BRL&_randl_shipto=BR&src=google&src=google&albch=shopping&acnt=603-455-9033&isdl=y&slnk=&plac=&mtctp=&albbt=Google_7_shopping&aff_platform=google&aff_short_key=_oFgTQeV&gclsrc=aw.ds&&albagn=888888&&ds_e_adid=&ds_e_matchtype=&ds_e_device=c&ds_e_network=x&ds_e_product_group_id=&ds_e_product_id=pt1005009677694851&ds_e_product_merchant_id=5851471314&ds_e_product_country=BR&ds_e_product_language=pt&ds_e_product_channel=online&ds_e_product_store_id=&ds_url_v=2&albcp=23498694942&albag=&isSmbAutoCall=false&needSmbHouyi=false&gad_source=1&gad_campaignid=23498702322&gbraid=0AAAABCRFad9gb5g0IToS-3d9-eFsQwVOd&gclid=Cj0KCQiA85jZBhCrARIsAE592k9V_KmrdSabqC1y5ZAopbkwikUBE28mXbTcIvvIFCYLHO08DBlhU_8aAjaQEALw_wcB' },
+        { name: 'QKZ', desc: 'Fone intra-auricular', cat: 'Peripherals', url: 'https://www.aliexpress.com/ssr/300000512/BundleDeals2?spm=a2g0o.productlist.main.3.107271d2BufYV5&productIds=1005012810915070:12000059443064686&pha_manifest=ssr&_immersiveMode=true&disableNav=YES&sourceName=SEARCHProduct&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005012810915070%7C_p_origin_prod%3A&pvid=96bc50db-ad75-47c9-88f6-b6a372dc1425&_gl=1*zjkopt*_gcl_aw*R0NMLjE3OTc3NTExNTUuQ2owS0NRaUE4NWpaQmhDckFSSXNBRTU5Mms5Vl9LbXJkU2FicUMxeTVaQW9wYmt3aWtVQkUyOG1YYlRjSXZ2SUZDWUxITzA4REJsaFVfOGFBamFRRUFMd193Y0I.*_gcl_dc*R0NMLjE3OTc3NTExNTUuQ2owS0NRaUE4NWpaQmhDckFSSXNBRTU5Mms5Vl9LbXJkU2FicUMxeTVaQW9wYmt3aWtVQkUyOG1YYlRjSXZ2SUZDWUxITzA4REJsaFVfOGFBamFRRUFMd193Y0I.*_gcl_au*MTc1NjIyNjYwNS4xNzkzMDUwNzc5*_ga*MjI1NTcwMjQ5LjE3OTMwNTA3ODA.*_ga_VED1YSGNC7*czE3OTc3NTEwOTIkbzgkZzEkdDE3OTc3NTIxNzQkajU4JGwwJGgw' },
+        { name: 'MAD 60 V2', desc: 'Teclado Hall Effect', cat: 'Peripherals', url: 'https://madlionskeyboard.com/product/mad60v2-hall-effect-keyboard/' },
+        { name: 'TGT Sherman', desc: 'Teclado compacto', cat: 'Peripherals', url: 'https://www.pichau.com.br/teclado-mecanico-gamer-tgt-sherman-compacto-rainbow-abnt2-switch-huano-azul-preto-tgt-shtkl-rbw01?gad_source=4&gad_campaignid=17414806740&gbraid=0AAAAADvAK90MoePSBUcTrnWhkBRZ4miuj&gclid=Cj0KCQiA85jZBhCrARIsAE592k9uRrxfjdqXJ2Oj4FKIoWZU2Anqs6QuQwWWVuwiK94qB6TZKKznKSgaAjkLEALw_wcB' },
+        { name: 'AMD Ryzen 5 5700', desc: 'Processador 8-Core', cat: 'PC build', url: 'https://www.amd.com' },
+        { name: 'ASUS ROG Strix RX 5700 XT', desc: 'Placa de vídeo 8GB', cat: 'PC build', url: 'https://www.techpowerup.com/gpu-specs/asus-rog-strix-rx-5700-xt-gaming-oc.b7238' },
+        { name: 'MSI A520M-A PRO', desc: 'Placa-mãe AM4', cat: 'PC build', url: 'https://br.msi.com/Motherboard/A520M-A-PRO/Specification' },
+        { name: '16 GB RAM DDR4', desc: 'Memória', cat: 'PC build', url: 'https://pt.aliexpress.com/item/1005006825226936.html?spm=a2g0o.productlist.main.32.2a7e6ad1JjBFrg&algo_pvid=42efa108-6e84-40c5-a97a-142c141fe738&algo_exp_id=42efa108-6e84-40c5-a97a-142c141fe738-31&pdp_ext_f=%7B%22order%22%3A%22182%22%2C%22spu_best_type%22%3A%22price%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&pdp_npi=6%40dis%21BRL%21623.44%21504.99%21%21%21101.41%2182.14%21%40210328df17977518404512678e0d99%2112000061270025196%21sea%21BR%217534416995%21X%211%210%21n_tag%3A-29911%3Bd%3Afba0a939%3Bm03_new_user%3A-29895&curPageLogUid=e8SYsoyOSboC&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005006825226936%7C_p_origin_prod%3A' },
+        { name: 'Samsung QVO 1TB + Kingston 500GB', desc: 'Armazenamento SSD', cat: 'PC build', url: 'https://www.mercadolivre.com.br/interno-samsung-870-qvo-mz-77q1t0-1tb/p/MLB17325069?pdp_filters=item_id%3AMLB7724563568&from=gshop&matt_tool=52490821&matt_word=&matt_source=google&matt_campaign_id=22090354547&matt_ad_group_id=194474648834&matt_match_type=&matt_network=g&matt_device=c&matt_creative=792396420463&matt_keyword=&matt_ad_position=&matt_ad_type=pla&matt_merchant_id=735128188&matt_product_id=MLB17325069-product&matt_product_partition_id=2499439404617&matt_target_id=aud-2514697089734:pla-2499439404617&cq_src=google_ads&cq_cmp=22090354547&cq_net=g&cq_plt=gp&cq_med=pla&gad_source=4&gad_campaignid=22090354547&gbraid=0AAAAAD93qcAPov5utp_-nFzWUHqelx5Ly&gclid=Cj0KCQiA85jZBhCrARIsAE592k9n7TM9Y2xBqX-SokpGd8sXTvK8zl6hj3BMzXFAhF-OzOokkfB_CfEaAlQqEALw_wcB' },
+        { name: 'Gamdias Chione GL360 v2', desc: 'Water Cooler 360mm', cat: 'PC build', url: 'https://www.mercadolivre.com.br/water-cooler-gamdias-aura-gl-360-v2-argb-360mm-amdintel/up/MLBU6168478984?pdp_filters=adult_content%3Ano%7Citem_id%3AMLB8094779228#polycard_client=search-desktop&be_origin=searchv2&overlay_label=not_apply&search_layout=grid&position=4&type=product&tracking_id=da7d7287-d7f4-406b-8e84-ccc7f4234c16&overlay_label_capability=not_apply&wid=MLB8094779228&sid=search' },
+        { name: 'Seasonic 750W 80+ Gold', desc: 'Fonte modular', cat: 'PC build', url: 'https://seasonic.com/g12-gm-2024/' },
+        { name: 'Lian Li O11 Mini', desc: 'Gabinete modular compacto', cat: 'PC build', url: 'https://www.google.com/search?q=lian+li+011+mini+v2&oq=lian+li+011+mini+&gs_lcrp=EgZjaHJvbWUqDAgAEAAYFBiHAhiABDIMCAAQABgUGIcCGIAEMgoIARAAGIAEGLQHMgoIAhBFGBYYHhg5MggIAxAAGBYYHjIICAQQABgWGB4yCAgFEAAYFhgeMggIBhAAGBYYHjIICAcQABgWGB4yCAgIEAAYFhgeMggICRAAGBYYHtIBCTQ2ODBqMGoxNagCALACAA&sourceid=chrome&source=chrome.rb&ie=UTF-8' }
+      ],
+      metrics: {
+        TikTok: { followers: 1500, followersLabel: '1.5K', views: 159700, viewsLabel: '159.7K', likes: 12700, comments: 868, shares: 1100, engagement: 9.2, engagementLabel: '9.2%', pct: 76, trend: [24, 38, 31, 64, 52, 88, 74, 100] },
+        Instagram: { followers: 256, followersLabel: '256', views: 30292, viewsLabel: '30.2K', likes: 0, comments: 0, shares: 0, engagement: 18857, engagementLabel: '18.8K viewers', pct: 13, trend: [8, 12, 19, 54, 42, 92, 61, 48] },
+        YouTube: { followers: 220, followersLabel: '220', views: 26600, viewsLabel: '26.6K', likes: 0, comments: 0, shares: 0, engagement: 361, engagementLabel: '361h watch', pct: 11, trend: [5, 14, 66, 100, 48, 35, 18, 12] }
+      },
+      tiktokCountries: [
+        { code: 'BR', name: 'Brazil', pct: 61.7 },
+        { code: 'FR', name: 'France', pct: 3.3 },
+        { code: 'MX', name: 'Mexico', pct: 2.5 },
+        { code: 'AR', name: 'Argentina', pct: 2.0 },
+        { code: 'RU', name: 'Russia', pct: 1.9 },
+        { code: 'TR', name: 'Türkiye', pct: 1.8 }
+      ],
+      instagramCountries: [
+        { code: 'BR', name: 'Brazil', pct: 42.0 },
+        { code: 'IN', name: 'India', pct: 17.1 },
+        { code: 'BD', name: 'Bangladesh', pct: 5.7 },
+        { code: 'TR', name: 'Turkey', pct: 2.9 },
+        { code: 'DZ', name: 'Algeria', pct: 2.9 }
+      ],
+      instagramLanguages: [
+        { code: 'PT', name: 'Portuguese', pct: 41.6 },
+        { code: 'EN', name: 'English', pct: 37.1 },
+        { code: 'AR', name: 'Arabic', pct: 4.5 },
+        { code: 'ES', name: 'Spanish', pct: 3.3 },
+        { code: 'TR', name: 'Turkish', pct: 2.9 }
+      ],
+      topPosts: [
+        { title: 'Crazy or peak setup? #techtok #clean', views: '60K', age: '2mo ago' },
+        { title: 'The old setup #fyp #foryou #new #edit', views: '30K', age: '7mo ago' },
+        { title: 'White or black setup? #evolution #clean', views: '8.4K', age: '3w ago' },
+        { title: 'FOSI C3 Gaming DAC/Amp — StepSense™', views: '5.6K', age: '1w ago' },
+        { title: 'Zhulinniao z2 Thanks @zhulinniao', views: '2.2K', age: '5d ago' }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem('razorMinimalState') || 'null') || defaultState;
+    if (typeof state.dark !== 'boolean') state.dark = true;
+    let currentLang = ['en', 'pt', 'zh'].includes(state.lang) ? state.lang : 'en';
+    let activeGearCat = 'Core';
+    let activeMkPlat = 'All';
+
+    // Modo admin secreto sem login via URL (?admin=razor2026 ou ?admin=off)
+    const ADMIN_KEY = 'razor2026';
+    function checkAdminAccess() {
+      const params = new URLSearchParams(window.location.search);
+      const paramKey = params.get('admin');
+      if (paramKey === ADMIN_KEY) {
+        localStorage.setItem('razorAdminUnlocked', 'true');
+        window.history.replaceState({}, document.title, window.location.pathname);
+        showToast('Modo edição ativado!');
+      } else if (paramKey === 'off') {
+        localStorage.removeItem('razorAdminUnlocked');
+        window.history.replaceState({}, document.title, window.location.pathname);
+        showToast('Modo edição ocultado.');
+      }
+      return localStorage.getItem('razorAdminUnlocked') === 'true';
+    }
+    const isAdmin = checkAdminAccess();
+
+    function saveLocal() {
+      localStorage.setItem('razorMinimalState', JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2000);
+    }
+
+    window.copyText = function(text, msg = 'Copiado!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(msg);
+    };
+
+    window.toggleTheme = function() {
+      state.dark = !state.dark;
+      saveLocal();
+      render();
+    };
+
+    window.setLang = function(lang) {
+      if (!i18n[lang]) return;
+      currentLang = lang;
+      state.lang = lang;
+      document.documentElement.lang = i18n[lang].htmlLang;
+      saveLocal();
+      render();
+    };
+
+    window.switchView = function(view) {
+      const homeView = document.getElementById('view-home');
+      const mediaKitView = document.getElementById('view-mediakit');
+      const isMediaKit = view === 'mediakit';
+
+      if (homeView) homeView.classList.toggle('hidden', isMediaKit);
+      if (mediaKitView) mediaKitView.classList.toggle('hidden', !isMediaKit);
+
+      if (isMediaKit) {
+        renderMediaKit();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.setMkPlatform = function(plat) {
+      if (!state.metrics || !state.metrics[plat] && plat !== 'All') return;
+      activeMkPlat = plat;
+      renderMediaKit();
+    };
+
+    function formatCompactNumber(num) {
+      const n = Number(num) || 0;
+      if (n >= 1000000) return `${(n / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
+      if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
+      return String(n);
+    }
+
+    function buildTrendPath(values) {
+      const series = Array.isArray(values) && values.length >= 2 ? values : [20, 40, 35, 65, 55, 80, 70, 90];
+      const maxVal = Math.max(...series, 1);
+      const width = 520;
+      const topY = 18;
+      const bottomY = 104;
+      const step = width / (series.length - 1);
+
+      const points = series.map((v, idx) => {
+        const x = Number((idx * step).toFixed(1));
+        const ratio = Math.max(0, Math.min(1, Number(v) / maxVal));
+        const y = Number((bottomY - ratio * (bottomY - topY)).toFixed(1));
+        return { x, y };
+      });
+
+      let d = `M ${points[0].x},${points[0].y}`;
+      for (let i = 1; i < points.length; i++) {
+        const prev = points[i - 1];
+        const curr = points[i];
+        const cx = Number(((prev.x + curr.x) / 2).toFixed(1));
+        d += ` C ${cx},${prev.y} ${cx},${curr.y} ${curr.x},${curr.y}`;
+      }
+      const areaD = `${d} L ${width},120 L 0,120 Z`;
+      return { lineD: d, areaD, maxVal };
+    }
+
+    function renderMediaKit() {
+      const t = i18n[currentLang] || i18n.en;
+      const metrics = state.metrics || defaultState.metrics;
+
+      document.querySelectorAll('.mk-plat-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.plat === activeMkPlat);
+      });
+
+      let totalFollowers = 0;
+      let totalViews = 0;
+      let engagementText = '—';
+      let trendSeries = [24, 38, 31, 64, 52, 88, 74, 100];
+
+      if (activeMkPlat === 'All') {
+        const platforms = Object.values(metrics);
+        totalFollowers = platforms.reduce((acc, m) => acc + (Number(m.followers) || 0), 0);
+        totalViews = platforms.reduce((acc, m) => acc + (Number(m.views) || 0), 0);
+        const tt = metrics.TikTok;
+        engagementText = tt?.engagementLabel || (tt?.engagement ? `${tt.engagement}%` : '—');
+        trendSeries = tt?.trend || trendSeries;
+      } else {
+        const m = metrics[activeMkPlat] || {};
+        totalFollowers = Number(m.followers) || 0;
+        totalViews = Number(m.views) || 0;
+        engagementText = m.engagementLabel || (m.engagement ? `${m.engagement}` : '—');
+        trendSeries = m.trend || trendSeries;
+      }
+
+      const followersEl = document.getElementById('mkTotalFollowers');
+      const viewsEl = document.getElementById('mkTotalViews');
+      const engEl = document.getElementById('mkEngagement');
+      if (followersEl) followersEl.textContent = formatCompactNumber(totalFollowers);
+      if (viewsEl) viewsEl.textContent = formatCompactNumber(totalViews);
+      if (engEl) engEl.textContent = engagementText;
+
+      const { lineD, areaD, maxVal } = buildTrendPath(trendSeries);
+      const lineEl = document.getElementById('mkTrendLine');
+      const areaEl = document.getElementById('mkTrendArea');
+      if (lineEl) lineEl.setAttribute('d', lineD);
+      if (areaEl) areaEl.setAttribute('d', areaD);
+
+      const scaleMaxEl = document.getElementById('mkTrendScaleMax');
+      if (scaleMaxEl) scaleMaxEl.textContent = `${t.mkPeakPrefix || 'peak'} ${maxVal}`;
+
+      const barsEl = document.getElementById('mkFollowersBars');
+      if (barsEl) {
+        const order = ['TikTok', 'Instagram', 'YouTube'];
+        barsEl.innerHTML = order.map(plat => {
+          const m = metrics[plat] || {};
+          const pct = Number(m.pct) || 0;
+          const label = m.followersLabel || formatCompactNumber(m.followers || 0);
+          return `
+            <div class="space-y-1.5">
+              <div class="flex justify-between">
+                <span class="font-medium">${plat}</span>
+                <span style="color: var(--muted);">${label} (${pct}%)</span>
+              </div>
+              <div class="w-full h-[2px]" style="background: var(--border);">
+                <div class="h-full accent-bar" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const countriesEl = document.getElementById('mkCountriesBars');
+      if (countriesEl) {
+        const countries = state.tiktokCountries || defaultState.tiktokCountries;
+        countriesEl.innerHTML = countries.map(c => `
+          <div class="space-y-1">
+            <div class="flex justify-between">
+              <span>${c.name} <span style="color: var(--muted);">(${c.code})</span></span>
+              <span class="font-medium">${c.pct}%</span>
+            </div>
+            <div class="w-full h-[2px]" style="background: var(--border);">
+              <div class="h-full accent-bar" style="width: ${c.pct}%;"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const postsEl = document.getElementById('mkTopPostsList');
+      if (postsEl) {
+        const posts = state.topPosts || defaultState.topPosts;
+        postsEl.innerHTML = posts.map(p => `
+          <div class="row-border py-3 flex items-center justify-between gap-4 text-xs">
+            <span class="truncate font-medium">${p.title}</span>
+            <span class="shrink-0" style="color: var(--muted);">${p.views} · ${p.age}</span>
+          </div>
+        `).join('');
+      }
+
+      const partnersEl = document.getElementById('mkPartnersList');
+      if (partnersEl) {
+        const partners = (state.sponsors || defaultState.sponsors).filter(
+          s => !['CVJ', 'Fosi Audio', 'GCZ'].includes(s.name)
+        );
+        partnersEl.innerHTML = partners.map(p => {
+          const url = p.name === 'Zhulinniao Z2'
+            ? 'https://pt.aliexpress.com/store/1102551095?spm=a2g0o.detail.0.0.1f53bKdKbKdK1v'
+            : p.url;
+          return `
+            <div class="row-border py-3.5 flex items-center justify-between gap-4">
+              <div class="min-w-0">
+                <p class="text-sm font-medium truncate">${p.name}</p>
+                <p class="text-xs mt-0.5" style="color: var(--muted);">${(t.sponsorSub && t.sponsorSub[p.name]) || p.sub || ''}</p>
+              </div>
+              <a href="${url}" target="_blank" rel="noopener noreferrer" class="link-underline text-xs shrink-0">${t.openLink || 'Open'} ↗</a>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    window.setGearCat = function(cat) {
+      activeGearCat = cat;
+      renderGear();
+    };
+
+    function renderGear() {
+      const t = i18n[currentLang] || i18n.en;
+      const categories = ['Core', 'Peripherals', 'PC build'];
+      const tabsEl = document.getElementById('gearTabs');
+      if (tabsEl) {
+        tabsEl.innerHTML = categories.map(cat =>
+          `<button onclick="setGearCat('${cat}')" class="bracket-btn ${activeGearCat === cat ? 'active' : ''}">[ ${t.gearCats?.[cat] || cat} ]</button>`
+        ).join('');
+      }
+
+      const listEl = document.getElementById('gearList');
+      if (!listEl) return;
+
+      const coreCovers = {
+        'Acer Nitro 27" 240Hz': 'https://placehold.co/128x128/18181b/f5f5f5?text=ACER',
+        'Fifine K688': 'https://placehold.co/128x128/18181b/f5f5f5?text=K688',
+        'Fifine AM8': 'https://placehold.co/128x128/18181b/f5f5f5?text=AM8',
+        'Fifine BM88': 'https://placehold.co/128x128/18181b/f5f5f5?text=BM88',
+        'Fifine SC3': 'https://placehold.co/128x128/18181b/f5f5f5?text=SC3',
+        'Fosi Audio C3': 'https://placehold.co/128x128/18181b/f5f5f5?text=C3',
+        'Zinnia Nimbo 110': 'https://placehold.co/128x128/18181b/f5f5f5?text=NIMBO'
+      };
+
+      const gearIcons = {
+        'Zhulinniao Z2': 'headphones',
+        'CVJ Vivian': 'headphones',
+        'QKZ': 'headphones',
+        'MAD 60 V2': 'keyboard',
+        'TGT Sherman': 'keyboard',
+        'AMD Ryzen 5 5700': 'cpu',
+        'ASUS ROG Strix RX 5700 XT': 'gpu',
+        'MSI A520M-A PRO': 'circuit-board',
+        '16 GB RAM DDR4': 'memory-stick',
+        'Samsung QVO 1TB + Kingston 500GB': 'hard-drive',
+        'Gamdias Chione GL360 v2': 'fan',
+        'Seasonic 750W 80+ Gold': 'zap',
+        'Lian Li O11 Mini': 'pc-case'
+      };
+
+      const items = (state.gear || []).filter(item => item.cat === activeGearCat);
+      if (!items.length) {
+        listEl.innerHTML = `<p class="py-4 text-xs" style="color: var(--muted);">${t.emptyGear || 'Nenhum item nesta categoria.'}</p>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(item => {
+        const cover = item.cat === 'Core' ? (coreCovers[item.name] || item.cover || '') : (item.cover || '');
+        const fallback = `https://placehold.co/128x128/18181b/f5f5f5?text=${encodeURIComponent(item.name.slice(0, 6))}`;
+        const iconName = gearIcons[item.name] || 'box';
+        const thumbHtml = cover
+          ? `<img src="${cover}" onerror="this.onerror=null;this.src='${fallback}';" alt="${item.name}" class="w-12 h-12 rounded-xl object-contain p-1 shrink-0 border" style="background-color: var(--bg-soft); border-color: var(--border);" />`
+          : `<div class="w-12 h-12 rounded-xl shrink-0 border flex items-center justify-center" style="background-color: var(--bg-soft); border-color: var(--border); color: var(--muted);"><i data-lucide="${iconName}" class="w-5 h-5"></i></div>`;
+        return `
+        <div class="row-border py-3.5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            ${thumbHtml}
+            <div class="min-w-0">
+              <p class="text-sm font-medium truncate">${item.name}</p>
+              <p class="text-xs mt-0.5" style="color: var(--muted);">${(t.gearDesc && t.gearDesc[item.name]) || item.desc || ''}</p>
+            </div>
+          </div>
+          ${item.url && item.url !== '#'
+            ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="link-underline text-xs shrink-0">${t.openLink || 'Open'} ↗</a>`
+            : `<span class="text-xs shrink-0 opacity-45">—</span>`
+          }
+        </div>
+      `;
+      }).join('');
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function getGmailComposeUrl(email, subject = '') {
+      const targetEmail = (email || state.email || 'razortech.collab@gmail.com').trim();
+      const params = new URLSearchParams({ view: 'cm', fs: '1', to: targetEmail });
+      if (subject) params.set('su', subject);
+      return `https://mail.google.com/mail/?${params.toString()}`;
+    }
+
+    function renderSponsors() {
+      const t = i18n[currentLang] || i18n.en;
+      const listEl = document.getElementById('sponsorsList');
+      if (!listEl) return;
+
+      const sponsors = state.sponsors || defaultState.sponsors;
+      listEl.innerHTML = sponsors.map(s => {
+        const subText = (t.sponsorSub && t.sponsorSub[s.name]) || s.sub || '';
+        const descText = (t.sponsorDesc && t.sponsorDesc[s.name]) || s.desc || '';
+        const linkText = t.shopLink || s.linkText || 'Shop';
+        const thumb = s.image
+          ? `<img src="${s.image}" alt="${s.name}" class="w-11 h-11 rounded-xl object-contain shrink-0 border" style="background-color: var(--bg-soft); border-color: var(--border);" />`
+          : `<div class="w-11 h-11 rounded-xl shrink-0 border flex items-center justify-center text-xs font-semibold" style="background-color: var(--bg-soft); border-color: var(--border);">${s.name.slice(0, 2).toUpperCase()}</div>`;
+        return `
+          <div class="row-border py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              ${thumb}
+              <div class="min-w-0">
+                <p class="text-sm font-medium truncate">${s.name}</p>
+                <p class="text-xs" style="color: var(--muted);">${subText}${descText ? ` · ${descText}` : ''}</p>
+              </div>
+            </div>
+            ${s.url ? `<a href="${s.url}" target="_blank" rel="noopener noreferrer" class="link-underline text-xs shrink-0">${linkText} ↗</a>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSocials() {
+      const socials = state.socials || defaultState.socials;
+      const html = socials.map((s, idx) => {
+        const sep = idx < socials.length - 1 ? '<span style="color: var(--muted);">·</span>' : '';
+        return `<a href="${s.url}" target="_blank" rel="noopener noreferrer" class="link-underline">${s.name} <span class="text-xs" style="color: var(--muted);">(${s.stat})</span></a>${sep}`;
+      }).join(' ');
+
+      const row = document.getElementById('socialLinksRow');
+      const mkRow = document.getElementById('mkSocialRow');
+      if (row) row.innerHTML = html;
+      if (mkRow) mkRow.innerHTML = html;
+    }
+
+    function render() {
+      const t = i18n[currentLang] || i18n.en;
+      document.body.classList.toggle('dark', Boolean(state.dark));
+      document.documentElement.lang = t.htmlLang || 'en';
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+
+      const themeIcon = document.getElementById('themeIcon');
+      if (themeIcon) themeIcon.textContent = state.dark ? '☀' : '☾';
+
+      const customizeBtn = document.getElementById('customizeBtn');
+      if (customizeBtn) customizeBtn.classList.toggle('hidden', !isAdmin);
+
+      const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el && typeof value === 'string') el.textContent = value;
+      };
+
+      setText('translatorLabel', t.translatorLabel);
+      setText('siteHandle', state.handle || '@razoorr');
+      setText('siteEmail', state.email || 'razortech.collab@gmail.com');
+      setText('siteBio', t.bio || state.bio);
+      setText('mediaKitNavBtn', t.mediaKitNav);
+
+      const headerEmailLink = document.getElementById('headerEmailLink');
+      if (headerEmailLink) {
+        headerEmailLink.href = getGmailComposeUrl(state.email, t.collabSubject);
+        headerEmailLink.innerHTML = `${t.email} <span class="text-xs">↗</span>`;
+      }
+
+      const fv = state.featuredVideo || defaultState.featuredVideo;
+      const fvCard = document.getElementById('featuredVideoCard');
+      const fvOut = document.getElementById('featuredVideoOut');
+      const fvImg = document.getElementById('featuredVideoImg');
+      if (fvCard && fv.url) fvCard.href = fv.url;
+      if (fvOut && fv.url) fvOut.href = fv.url;
+      if (fvImg && fv.image) fvImg.src = fv.image;
+
+      setText('featuredVideoTitle', fv.title);
+      setText('featuredVideoMeta', t.videoMeta || fv.meta);
+      setText('featuredViews', t.viewsLabel || fv.views);
+      setText('featuredLikes', fv.likes);
+      setText('featuredComments', fv.comments);
+      setText('featuredAge', t.ageLabel || fv.age);
+
+      setText('sponsorsHeading', t.sponsorsTitle);
+      setText('gearHeading', t.gearTitle);
+
+      const footerEnquiries = document.getElementById('footerEnquiries');
+      if (footerEnquiries) {
+        footerEnquiries.innerHTML = `${t.footerEnquiriesPrefix}<button onclick="switchView('mediakit')" class="link-underline font-medium" style="color: var(--text);">${t.footerEnquiriesLink}</button>`;
+      }
+      setText('footerCopy', `© 2026 [ ${(state.handle || '@razoorr').replace(/^@/, '')} ]`);
+
+      // Media kit static labels
+      setText('mkTitle', t.mkTitle);
+      setText('mkBackBtn', t.mkBack);
+      setText('mkDesc', t.mkDesc);
+      setText('mkCopyEmailBtn', t.mkCopyEmail);
+      setText('mkLast30Days', t.mkLast30Days);
+      setText('mkUpdatedDate', t.mkUpdated);
+      setText('mkFollowersLabel', t.mkTotalFollowers);
+      setText('mkViewsLabel', t.mkViews);
+      setText('mkEngagementLabel', t.mkEngagement);
+      setText('mkTrendScaleMin', '0');
+      setText('mkTrend30DaysAgo', t.mk30DaysAgo);
+      setText('mkTrendToday', t.mkToday);
+      setText('mkFollowersByPlatTitle', t.mkFollowersByPlat);
+      setText('mkFollowersColTitle', t.mkFollowersCol);
+      setText('mkAudienceCountryTitle', t.mkAudienceCountry);
+      setText('mkDemographicsTitle', 'Demographics');
+      setText('mkGenderTitle', t.mkGender);
+      setText('mkGenderMale', t.mkMale);
+      setText('mkGenderFemale', t.mkFemale);
+      setText('mkGenderOther', t.mkOther);
+      setText('mkAgeTitle', t.mkAge);
+      setText('mkTopPostsTitle', t.mkTopPosts);
+      setText('mkAllTimeViews', t.mkAllTimeViews);
+      setText('mkOfferTitle', t.mkOfferTitle);
+      setText('mkOffer1Title', t.mkOffer1Title);
+      setText('mkOffer1Desc', t.mkOffer1Desc);
+      setText('mkOffer2Title', t.mkOffer2Title);
+      setText('mkOffer2Desc', t.mkOffer2Desc);
+      setText('mkOffer3Title', t.mkOffer3Title);
+      setText('mkOffer3Desc', t.mkOffer3Desc);
+      setText('mkPartnersTitle', t.mkPartners);
+
+      const mkWorkLink = document.getElementById('mkWorkLink');
+      if (mkWorkLink) {
+        mkWorkLink.href = getGmailComposeUrl(state.email, `${t.collabSubject} — Razor`);
+        mkWorkLink.textContent = t.mkWorkWithMe;
+      }
+
+      renderSocials();
+      renderSponsors();
+      renderGear();
+      renderMediaKit();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    window.openCustomizeModal = function() {
+      const fv = state.featuredVideo || defaultState.featuredVideo;
+      document.getElementById('inpHandle').value = state.handle || '';
+      document.getElementById('inpEmail').value = state.email || '';
+      document.getElementById('inpBio').value = state.bio || '';
+      document.getElementById('inpVideoTitle').value = fv.title || '';
+      document.getElementById('inpVideoUrl').value = fv.url || '';
+      document.getElementById('inpVideoImg').value = fv.image || '';
+      document.getElementById('inpVideoViews').value = fv.views || '';
+      document.getElementById('inpVideoLikes').value = fv.likes || '';
+      document.getElementById('inpVideoComments').value = fv.comments || '';
+      document.getElementById('inpVideoAge').value = fv.age || '';
+      document.getElementById('customizeModal').classList.remove('hidden');
+    };
+
+    window.closeCustomizeModal = function() {
+      document.getElementById('customizeModal').classList.add('hidden');
+    };
+
+    window.saveCustomizations = function() {
+      const fv = state.featuredVideo || { ...defaultState.featuredVideo };
+      state.handle = document.getElementById('inpHandle').value.trim() || state.handle;
+      state.email = document.getElementById('inpEmail').value.trim() || state.email;
+      state.bio = document.getElementById('inpBio').value.trim() || state.bio;
+      state.featuredVideo = {
+        ...fv,
+        title: document.getElementById('inpVideoTitle').value.trim() || fv.title,
+        url: document.getElementById('inpVideoUrl').value.trim() || fv.url,
+        image: document.getElementById('inpVideoImg').value.trim() || fv.image,
+        views: document.getElementById('inpVideoViews').value.trim() || fv.views,
+        likes: document.getElementById('inpVideoLikes').value.trim() || fv.likes,
+        comments: document.getElementById('inpVideoComments').value.trim() || fv.comments,
+        age: document.getElementById('inpVideoAge').value.trim() || fv.age
+      };
+      saveLocal();
+      render();
+      closeCustomizeModal();
+      showToast('Alterações salvas!');
+    };
+
+    render();
+  </script>
+</body>
+</html>
